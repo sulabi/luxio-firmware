@@ -5,17 +5,19 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
-
 #define PULSE_INTERVAL_MS 20
 
-static const char *TAG = "effect";
+static const char* TAG = "effect";
 
 void effects_pulse_task(void* arg) {
 	int direction = 1;
 	int brightness = 0;
 
 	while (1) {
-		ESP_ERROR_CHECK(light_set_brightness(brightness));
+		if (light_set_brightness(brightness) != ESP_OK) {
+			ESP_LOGE(TAG, "Failed to set brightness (%d%%)", brightness);
+		}
+
 		if (brightness % 10 == 0) {
 			ESP_LOGI(TAG, "BRIGHT %d%%", brightness);
 		}
@@ -31,7 +33,9 @@ void effects_pulse_task(void* arg) {
 		};
 	}
 
-	ESP_ERROR_CHECK(light_stop());
+	if (light_stop() != ESP_OK) {
+		ESP_LOGE(TAG, "Failed to stop light");
+	}
 	ESP_LOGI(TAG, "Stopped pulse");
 
 	vTaskDelete(NULL);

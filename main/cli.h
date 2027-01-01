@@ -3,8 +3,7 @@
 
 #include "esp_err.h"
 
-
 esp_err_t cli_init(void);
-void cli_task(void *arg);
+void cli_task(void* arg);
 
 #endif
