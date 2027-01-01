@@ -1,26 +1,28 @@
 SHELL := /bin/bash
 
-export IDF_TOOLS_PATH := $(HOME)/docs/esp32/tools
-IDF_PATH := $(HOME)/docs/esp32/esp-idf
-IDF := source "$(IDF_PATH)/export.sh" && idf.py
-
+IDF_PATH ?= $(HOME)/docs/esp32/esp-idf
+IDF_TOOLS_PATH ?= $(HOME)/docs/esp32/tools
 PORT ?= /dev/ttyACM0
 
-ifneq (,$(wildcard .env))
-	include .env
-	export WOKWI_CLI_TOKEN
-endif
+export IDF_TOOLS_PATH
 
-.PHONY: build clean simulate flash monitor
+-include .env
+export WOKWI_CLI_TOKEN
+
+IDF := source "$(IDF_PATH)/export.sh" && idf.py
+
+.DEFAULT_GOAL := build
+
+.PHONY: build clean fullclean flash monitor run simulate s3 c3 menuconfig
 
 build:
 	$(IDF) build
 
 clean:
-	$(IDF) fullclean
+	$(IDF) clean
 
-simulate:
-	$(IDF) wokwi
+fullclean:
+	$(IDF) fullclean
 
 flash:
 	$(IDF) -p $(PORT) flash
@@ -28,3 +30,17 @@ flash:
 monitor:
 	$(IDF) -p $(PORT) monitor
 
+run:
+	$(IDF) -p $(PORT) flash monitor
+
+simulate: build
+	$(IDF) wokwi
+
+s3:
+	$(IDF) set-target esp32s3
+
+c3:
+	$(IDF) set-target esp32c3
+
+menuconfig:
+	$(IDF) menuconfig
