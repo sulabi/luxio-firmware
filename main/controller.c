@@ -1,15 +1,11 @@
 #include "controller.h"
+#include "effects.h"
+#include "light.h"
+#include "luxio_error.h"
 
 #include <stddef.h>
 
-#include "effects.h"
-
-#include "light.h"
-
 #include "freertos/FreeRTOS.h"
-#include "freertos/projdefs.h"
-
-#include "esp_log.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 
@@ -36,7 +32,7 @@ static esp_err_t apply_state(light_state_t next) {
 	esp_err_t err = light_set_brightness(next.brightness);
 
 	if (err != ESP_OK) {
-		ESP_LOGE(TAG, "PWM update failed: %s", esp_err_to_name(err));
+		luxio_error_if_failed(err, TAG, "PWM update failed");
 
 		esp_err_t stop_err = light_stop();
 
@@ -49,7 +45,7 @@ static esp_err_t apply_state(light_state_t next) {
 		s_last_err = err;
 
 		if (stop_err != ESP_OK) {
-			ESP_LOGE(TAG, "Failed to stop PWM: %s", esp_err_to_name(stop_err));
+			luxio_error_if_failed(stop_err, TAG, "Failed to stop PWM");
 		}
 
 		return err;
@@ -108,7 +104,7 @@ esp_err_t light_controller_init(void) {
 
 	esp_err_t err = light_init();
 
-	if (err != ESP_OK) {
+	if (luxio_error_if_failed(err, TAG, "Failed to init light")) {
 		vSemaphoreDelete(s_mutex);
 		s_mutex = NULL;
 
@@ -124,9 +120,7 @@ esp_err_t light_controller_init(void) {
 	if (result != pdPASS) {
 		err = light_stop();
 
-		if (err != ESP_OK) {
-			ESP_LOGE(TAG, "Failed to stop PWM: %s", esp_err_to_name(err));
-		}
+		luxio_error_if_failed(err, TAG, "Failed to stop PWM");
 
 		vSemaphoreDelete(s_mutex);
 		s_mutex = NULL;
@@ -147,7 +141,7 @@ esp_err_t light_controller_set_brightness(light_brightness_t brightness) {
 
 	esp_err_t err = lock_controller();
 
-	if (err != ESP_OK) {
+	if (luxio_error_if_failed(err, TAG, "Failed to lock controller")) {
 		return err;
 	}
 
@@ -170,7 +164,7 @@ esp_err_t light_controller_off(void) {
 esp_err_t light_controller_start_pulse(void) {
 	esp_err_t err = lock_controller();
 
-	if (err != ESP_OK) {
+	if (luxio_error_if_failed(err, TAG, "Failed to lock controller")) {
 		return err;
 	}
 
@@ -188,7 +182,7 @@ esp_err_t light_controller_start_pulse(void) {
 esp_err_t light_controller_stop_effect(void) {
 	esp_err_t err = lock_controller();
 
-	if (err != ESP_OK) {
+	if (luxio_error_if_failed(err, TAG, "Failed to lock controller")) {
 		return err;
 	}
 
@@ -212,7 +206,7 @@ esp_err_t light_controller_get_status(light_status_t* status) {
 
 	esp_err_t err = lock_controller();
 
-	if (err != ESP_OK) {
+	if (luxio_error_if_failed(err, TAG, "Failed to lock controller")) {
 		return err;
 	}
 

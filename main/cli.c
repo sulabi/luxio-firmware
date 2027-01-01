@@ -1,12 +1,10 @@
 #include "cli.h"
+#include "luxio_log.h"
 
 #include <stdint.h>
 
 #include "driver/usb_serial_jtag.h"
-#include "esp_err.h"
-#include "esp_log.h"
 #include "freertos/FreeRTOS.h"
-#include "freertos/projdefs.h"
 #include "freertos/task.h"
 
 #define QUIT 0x18 // CTRL_x
@@ -29,7 +27,7 @@ void cli_task(void* arg) {
 	TaskHandle_t target = (TaskHandle_t)arg;
 	uint8_t input;
 
-	ESP_LOGI(TAG, "Press Ctrl+X to stop");
+	LOG_INFO(TAG, "Press Ctrl+X to stop");
 	while (1) {
 		int recieved = usb_serial_jtag_read_bytes(&input, 1, pdMS_TO_TICKS(READ_TIMEOUT_MS));
 
@@ -39,7 +37,7 @@ void cli_task(void* arg) {
 		}
 	}
 
-	ESP_LOGI(TAG, "CLI stopped");
+	LOG_INFO(TAG, "CLI stopped");
 
 	vTaskDelete(NULL);
 }
