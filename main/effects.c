@@ -1,42 +1,19 @@
 #include "effects.h"
-#include "light.h"
 
-#include "esp_log.h"
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
-
-#define PULSE_INTERVAL_MS 20
-
-static const char* TAG = "effect";
-
-void effects_pulse_task(void* arg) {
-	int direction = 1;
-	int brightness = 0;
-
-	while (1) {
-		if (light_set_brightness(brightness) != ESP_OK) {
-			ESP_LOGE(TAG, "Failed to set brightness (%d%%)", brightness);
-		}
-
-		if (brightness % 10 == 0) {
-			ESP_LOGI(TAG, "BRIGHT %d%%", brightness);
-		}
-
-		if (brightness == 100 || brightness == 0) {
-			direction = brightness == 0 ? 1 : -1;
-		}
-
-		brightness += direction;
-
-		if (ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(PULSE_INTERVAL_MS))) {
-			break;
-		};
+bool effects_pulse_step(light_state_t* state) {
+	if (state->mode != LIGHT_MODE_PULSE) {
+		return false;
 	}
 
-	if (light_stop() != ESP_OK) {
-		ESP_LOGE(TAG, "Failed to stop light");
+	switch (state->brightness) {
+	case 0:
+		state->pulse_direction = 1;
+		break;
+	case 100:
+		state->pulse_direction = -1;
+		break;
 	}
-	ESP_LOGI(TAG, "Stopped pulse");
 
-	vTaskDelete(NULL);
+	state->brightness += state->pulse_direction;
+	return true;
 }

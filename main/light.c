@@ -39,6 +39,7 @@ esp_err_t light_init(void) {
 	};
 
 	err = ledc_channel_config(&channel);
+
 	if (err != ESP_OK) {
 		return err;
 	}

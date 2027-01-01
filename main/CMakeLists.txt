@@ -4,6 +4,9 @@ idf_component_register(
 		"cli.c"
 		"light.c"
 		"effects.c"
+		"light_state.c"
+		"controller.c"
+		"luxio_error.c"
 	INCLUDE_DIRS "."
 	REQUIRES
 		esp_driver_gpio
