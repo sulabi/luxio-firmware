@@ -11,6 +11,8 @@ typedef enum { LIGHT_MODE_STATIC, LIGHT_MODE_PULSE, LIGHT_MODE_FAULT } light_mod
 typedef struct {
 	light_mode_t mode;
 	light_brightness_t brightness;
+	bool brightness_known;
+	int8_t pulse_direction;
 } light_state_t;
 
 light_state_t light_state_initial(void);
