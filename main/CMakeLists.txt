@@ -1,5 +1,9 @@
 idf_component_register(
-	SRCS "main.c"
+	SRCS
+		"main.c"
+		"cli.c"
+		"light.c"
+		"effects.c"
 	INCLUDE_DIRS "."
 	REQUIRES
 		esp_driver_gpio
