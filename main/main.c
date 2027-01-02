@@ -1,8 +1,11 @@
 #include "controller.h"
 #include "luxio_error.h"
+#include "luxio_log.h"
+#include "sdkconfig.h"
 
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
+#ifdef CONFIG_LUXIO_DEBUG_CLI
+#include "cli.h"
+#endif
 
 static const char* TAG = "luxio";
 
@@ -12,22 +15,10 @@ void app_main(void) {
 	if (luxio_error_if_failed(err, TAG, "Failed to init controller")) {
 		return;
 	}
-	err = light_controller_start_pulse();
 
-	if (luxio_error_if_failed(err, TAG, "Failed to start pulse")) {
-		return;
-	}
+	LOG_INFO(TAG, "Lighting controller ready");
 
-	vTaskDelay(pdMS_TO_TICKS(6000));
-
-	err = light_controller_set_brightness(50);
-
-	if (luxio_error_if_failed(err, TAG, "Failed to set brighness")) {
-		return;
-	}
-
-	vTaskDelay(pdMS_TO_TICKS(3000));
-
-	err = light_controller_off();
-	luxio_error_if_failed(err, TAG, "Failed to turn off light");
+#ifdef CONFIG_LUXIO_DEBUG_CLI
+	luxio_error_warn_if_failed(cli_start(), TAG, "Failed to start CLI");
+#endif
 }

@@ -977,6 +977,12 @@ CONFIG_PARTITION_TABLE_MD5=y
 # end of Partition Table
 
 #
+# Luxio
+#
+CONFIG_LUXIO_DEBUG_CLI=y
+# end of Luxio
+
+#
 # Compiler options
 #
 # default:

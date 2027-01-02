@@ -1,0 +1,8 @@
+menu "Luxio"
+	config LUXIO_DEBUG_CLI
+		bool "Enable USB debug CLI"
+		default n
+		depends on SOC_USB_SERIAL_JTAG_SUPPORTED
+		help
+			Enable the serial debugging interface.
+endmenu
