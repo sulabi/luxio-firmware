@@ -13,7 +13,7 @@ IDF := source "$(IDF_PATH)/export.sh" && idf.py
 
 .DEFAULT_GOAL := build
 
-.PHONY: build clean fullclean flash monitor run simulate s3 c3 menuconfig
+.PHONY: build clean fullclean flash monitor run simulate s3 c3 menuconfig test test-sanitize
 
 build:
 	$(IDF) build
@@ -44,3 +44,9 @@ c3:
 
 menuconfig:
 	$(IDF) menuconfig
+
+test:
+	$(MAKE) -C tests test
+
+test-sanitize:
+	$(MAKE) -C tests sanitize
