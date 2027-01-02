@@ -1,4 +1,4 @@
-#include "controller.h"
+#include "luxio_light.h"
 #include "effects.h"
 #include "light.h"
 #include "luxio_error.h"

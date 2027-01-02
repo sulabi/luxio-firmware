@@ -2,7 +2,7 @@
 #define LUXIO_CONTROLLER_H
 
 #include "esp_err.h"
-#include "light_state.h"
+#include "luxio_light_types.h"
 
 typedef struct {
 	light_mode_t mode;

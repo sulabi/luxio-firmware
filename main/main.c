@@ -1,10 +1,10 @@
-#include "controller.h"
+#include "luxio_light.h"
 #include "luxio_error.h"
 #include "luxio_log.h"
 #include "sdkconfig.h"
 
 #ifdef CONFIG_LUXIO_DEBUG_CLI
-#include "cli.h"
+#include "luxio_cli.h"
 #endif
 
 static const char* TAG = "luxio";

@@ -2,12 +2,20 @@ CC ?= cc
 CFLAGS ?= -std=c17 -Wall -Wextra -Wpedantic -Werror -g
 
 BUILD_DIR := .build
-SOURCES := test_light_state.c \
-           ../main/light_state.c \
-           ../main/effects.c
 
-HEADERS := ../main/light_state.h \
-           ../main/effects.h
+
+LIGHT_DIR := ../components/luxio_light
+
+SOURCES := test_light_state.c \
+           $(LIGHT_DIR)/src/light_state.c \
+           $(LIGHT_DIR)/src/effects.c
+
+HEADERS := $(LIGHT_DIR)/private_include/light_state.h \
+           $(LIGHT_DIR)/private_include/effects.h \
+           $(LIGHT_DIR)/include/luxio_light_types.h
+
+CPPFLAGS += -I$(LIGHT_DIR)/include \
+            -I$(LIGHT_DIR)/private_include
 
 .PHONY: test sanitize clean
 
@@ -21,7 +29,7 @@ $(BUILD_DIR):
 	mkdir -p $@
 
 $(BUILD_DIR)/light_test: $(SOURCES) $(HEADERS) | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -I../main $(SOURCES) -o $@
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(SOURCES) -o $@
 
 $(BUILD_DIR)/light_test_sanitized: $(SOURCES) $(HEADERS) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -fsanitize=address,undefined \

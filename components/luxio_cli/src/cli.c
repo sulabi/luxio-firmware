@@ -1,6 +1,6 @@
-#include "cli.h"
-#include "controller.h"
+#include "luxio_cli.h"
 #include "luxio_error.h"
+#include "luxio_light.h"
 #include "luxio_log.h"
 
 #include <stddef.h>
